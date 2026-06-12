@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Recommendations - TB Detection AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="dashboard-header">
+        <div class="header-left">
+            <div class="logo-area">
+                <h1>🫁 TB Detection AI</h1>
+                <p>AI-Powered Clinical Decision Support</p>
+            </div>
+        </div>
+
+        <nav class="header-center">
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/reports" class="nav-link">Reports</a>
+            <a href="/recommendations" class="nav-link active">Recommendations</a>
+            <a href="/about" class="nav-link">About</a>
+        </nav>
+
+        <div class="header-right">
+            <span class="welcome-text">Welcome, {{ username }}</span>
+            <a href="/logout" class="header-logout-btn">Sign Out</a>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="info-panel" style="flex: 1; max-width: 800px; margin: 0 auto;">
+            <h2>Clinical Recommendations</h2>
+
+            {% if data %}
+            <div class="result-card-content" style="margin-bottom: 2rem;">
+                <div class="result-row">
+                    <span class="label">Latest Prediction:</span>
+                    <span class="value {{ 'danger' if data.prediction == 'Tuberculosis' else 'normal' }}">
+                        {{ data.prediction }}
+                    </span>
+                </div>
+                <div class="result-row">
+                    <span class="label">Risk Level:</span>
+                    <span class="risk-badge {{ data.risk_level|lower }}">{{ data.risk_level }} Risk</span>
+                </div>
+            </div>
+
+            <div class="rec-card rec-theme-{{ data.risk_level|lower }}">
+                <div class="rec-header">
+                    🏥 Medical Advice
+                </div>
+                <ul class="rec-list">
+                    {% for rec in data.recommendations %}
+                    <li class="rec-item">
+                        <span class="rec-icon">
+                            {% if 'sputum' in rec %}🧪
+                            {% elif 'CT scan' in rec or 'X-ray' in rec %}📷
+                            {% elif 'Isolation' in rec %}😷
+                            {% elif 'consultation' in rec %}👨‍⚕️
+                            {% elif 'lifestyle' in rec %}🥗
+                            {% else %}✔{% endif %}
+                        </span>
+                        {{ rec }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <p style="margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+                Based on analysis from: {{ data.timestamp if data.timestamp else 'Most recent upload' }}
+            </p>
+
+            {% else %}
+            <div style="text-align: center; padding: 3rem;">
+                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">🩺</span>
+                <h3 style="color: var(--text-muted);">No Active Analysis</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">
+                    Please perform an X-Ray analysis on the Dashboard first to receive clinical recommendations.
+                </p>
+                <a href="/dashboard">
+                    <button style="width: auto;">Go to Dashboard</button>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

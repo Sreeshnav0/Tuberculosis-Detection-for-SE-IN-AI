@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Based Tuberculosis Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="dashboard-header">
+        <div class="header-left">
+            <div class="logo-area">
+                <h1>🫁 TB Detection AI</h1>
+                <p>AI-Powered Clinical Decision Support</p>
+            </div>
+        </div>
+
+        <nav class="header-center">
+            <a href="/dashboard" class="nav-link active">Dashboard</a>
+            <a href="/reports" class="nav-link">Reports</a>
+            <a href="/recommendations" class="nav-link">Recommendations</a>
+            <a href="/about" class="nav-link">About</a>
+        </nav>
+
+        <div class="header-right">
+            <span class="welcome-text">Welcome, {{ username }}</span>
+            <a href="/logout" class="header-logout-btn">Sign Out</a>
+        </div>
+    </header>
+
+    <!-- Model Status Badge -->
+    <div class="model-status-bar">
+        <span>🧠 Model: ResNet-18 (FP16) | Explainability: Grad-CAM Enabled</span>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Left Information Panel (35%) -->
+        <div class="info-panel">
+            <div class="upload-section">
+                <h2>Upload X-Ray</h2>
+                <form id="upload-form">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="file-input" name="file" accept="image/*" hidden>
+                        <label for="file-input" class="file-label">
+                            <span class="icon">☁️</span>
+                            <span id="file-name">Select Image</span>
+                        </label>
+                    </div>
+                    <button type="submit" id="predict-btn" disabled>Analyze Image</button>
+                    <!-- Loading Indicator moved here for context -->
+                    <div id="loading" class="loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Processing...</p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Analysis Results (Hidden Initially) -->
+            <div id="result-info" style="display: none;">
+                <h3>Analysis Report</h3>
+                <div class="result-card-content">
+                    <div class="result-header">
+                        <span id="risk-badge" class="risk-badge"></span>
+                    </div>
+
+                    <div class="result-row">
+                        <span class="label">Prediction</span>
+                        <div id="prediction-text" class="value"></div>
+                    </div>
+
+                    <div class="result-row">
+                        <span class="label">Confidence</span>
+                        <div class="value" id="confidence-text"></div>
+                        <div class="progress-container">
+                            <div id="confidence-bar" class="progress-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sign Out Section (Moved to bottom of panel) -->
+            <!-- Sign Out Section Removed -->
+        </div>
+
+        <!-- Right Visual Panel (65%) -->
+        <div class="visual-panel">
+            <div id="placeholder-visual">
+                <div class="icon" style="font-size: 4rem; opacity: 0.2; margin-bottom: 1rem;">🖼️</div>
+                <h3>Visual Explanations</h3>
+                <p style="color: var(--text-muted);">Uploaded X-Ray and AI Heatmap visualization will appear here.</p>
+            </div>
+
+            <div id="result-visuals" class="visualizations" style="display: none; width: 100%;">
+                <h3>Visual Explanations (Grad-CAM)</h3>
+                <div class="images-container">
+                    <div class="img-box">
+                        <p>Original X-Ray</p>
+                        <img id="res-original" src="" alt="Original X-Ray">
+                    </div>
+                    <div class="img-box">
+                        <p>AI Heatmap</p>
+                        <img id="res-heatmap" src="" alt="AI Attention Map">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const fileName = document.getElementById('file-name');
+        const predictBtn = document.getElementById('predict-btn');
+        const uploadForm = document.getElementById('upload-form');
+        const loading = document.getElementById('loading');
+
+        // New Section References
+        const resultInfo = document.getElementById('result-info');
+        const resultVisuals = document.getElementById('result-visuals');
+        const placeholderVisual = document.getElementById('placeholder-visual');
+
+        // Check for persisted state
+        {% if last_analysis %}
+        document.addEventListener('DOMContentLoaded', function () {
+            const lastData = {{ last_analysis | tojson
+        }};
+        displayResult(lastData);
+        });
+        {% endif %}
+
+        fileInput.addEventListener('change', function (e) {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                fileName.textContent = file.name;
+                predictBtn.disabled = false;
+
+                // Hide results when new file is selected, show placeholder
+                resultInfo.style.display = 'none';
+                resultVisuals.style.display = 'none';
+                placeholderVisual.style.display = 'block';
+            }
+        });
+
+        uploadForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!fileInput.files[0]) return;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            loading.style.display = 'flex';
+            predictBtn.disabled = true;
+
+            // Clear previous results
+            resultInfo.style.display = 'none';
+            resultVisuals.style.display = 'none';
+            placeholderVisual.style.display = 'block';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResult(data);
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error occurred'));
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                predictBtn.disabled = false;
+            }
+        });
+
+        function displayResult(data) {
+            // Hide placeholder, show results
+            placeholderVisual.style.display = 'none';
+            resultInfo.style.display = 'block';
+            resultVisuals.style.display = 'block';
+
+            // Prediction
+            const predEl = document.getElementById('prediction-text');
+            predEl.textContent = data.prediction;
+            predEl.className = 'value ' + (data.prediction === 'Tuberculosis' ? 'danger' : 'normal');
+
+            // Confidence
+            document.getElementById('confidence-text').textContent = data.confidence;
+            // Parse percentage
+            const confVal = parseFloat(data.confidence.replace('%', ''));
+            document.getElementById('confidence-bar').style.width = confVal + '%';
+
+            // Risk Badge
+            const riskEl = document.getElementById('risk-badge');
+            riskEl.textContent = data.risk_level + " Risk";
+            riskEl.className = 'risk-badge ' + data.risk_level.toLowerCase();
+
+            // Images
+            document.getElementById('res-original').src = data.original_image;
+            document.getElementById('res-heatmap').src = data.heatmap_image;
+        }
+    </script>
+</body>
+
+</html>

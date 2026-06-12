@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - TB Detection AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="dashboard-header">
+        <div class="header-left">
+            <div class="logo-area">
+                <h1>🫁 TB Detection AI</h1>
+                <p>AI-Powered Clinical Decision Support</p>
+            </div>
+        </div>
+
+        <nav class="header-center">
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/reports" class="nav-link active">Reports</a>
+            <a href="/recommendations" class="nav-link">Recommendations</a>
+            <a href="/about" class="nav-link">About</a>
+        </nav>
+
+        <div class="header-right">
+            <span class="welcome-text">Welcome, {{ username }}</span>
+            <a href="/logout" class="header-logout-btn">Sign Out</a>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="info-panel" style="flex: 1; max-width: 1000px; margin: 0 auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2>Patient Reports</h2>
+                <a href="{{ url_for('export_csv') }}" style="text-decoration: none;">
+                    <button
+                        style="width: auto; margin: 0; padding: 0.5rem 1rem; font-size: 0.85rem; background-color: #2563EB; color: white; border: none; border-radius: 6px; cursor: pointer;">Export
+                        CSV</button>
+                </a>
+            </div>
+
+            {% if reports %}
+            <div style="margin-top: 2rem;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #E2E8F0;">
+                            <th style="padding: 1rem; color: var(--text-muted);">Date</th>
+                            <th style="padding: 1rem; color: var(--text-muted);">Report ID</th>
+                            <th style="padding: 1rem; color: var(--text-muted);">Prediction</th>
+                            <th style="padding: 1rem; color: var(--text-muted);">Confidence</th>
+                            <th style="padding: 1rem; color: var(--text-muted);">Risk Level</th>
+                            <th style="padding: 1rem; color: var(--text-muted);">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr style="border-bottom: 1px solid #F1F5F9;">
+                            <td style="padding: 1rem;">{{ report[6] }}</td>
+                            <td style="padding: 1rem;">#{{ report[0] }}</td>
+                            <td style="padding: 1rem; font-weight: 500;">
+                                {% if report[3] == 'Tuberculosis' %}
+                                <span style="color: #EF4444;">{{ report[3] }}</span>
+                                {% else %}
+                                <span style="color: #10B981;">{{ report[3] }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">{{ report[4] }}</td>
+                            <td style="padding: 1rem;">
+                                {% if report[5] == 'High' %}
+                                <span
+                                    style="background: #FEF2F2; color: #EF4444; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">High</span>
+                                {% elif report[5] == 'Medium' %}
+                                <span
+                                    style="background: #FFFBEB; color: #F59E0B; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">Medium</span>
+                                {% else %}
+                                <span
+                                    style="background: #ECFDF5; color: #10B981; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">Low</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">
+                                <a href="{{ url_for('download_report', report_id=report[0]) }}" class="nav-link"
+                                    style="background-color: var(--primary); color: white; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem;">Download</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div
+                style="background: #F8FAFC; padding: 2rem; border-radius: 12px; text-align: center; border: 2px dashed #E2E8F0;">
+                <p style="font-size: 2rem; margin-bottom: 1rem;">📂</p>
+                <h3 style="border: none; margin-bottom: 0.5rem;">No Reports Generated Yet</h3>
+                <p style="color: var(--text-muted);">
+                    As you analyze X-Ray images on the Dashboard, they will appear here.
+                </p>
+                <a href="/dashboard"
+                    style="display: inline-block; margin-top: 1rem; color: var(--primary); font-weight: 600; text-decoration: none;">Return
+                    to Dashboard</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

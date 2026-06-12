@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - TB Detection AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="dashboard-header">
+        <div class="header-left">
+            <div class="logo-area">
+                <h1>🫁 TB Detection AI</h1>
+                <p>AI-Powered Clinical Decision Support</p>
+            </div>
+        </div>
+
+        <nav class="header-center">
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/reports" class="nav-link">Reports</a>
+            <a href="/recommendations" class="nav-link">Recommendations</a>
+            <a href="/about" class="nav-link active">About</a>
+        </nav>
+
+        <div class="header-right">
+            <span class="welcome-text">Welcome, {{ username }}</span>
+            <a href="/logout" class="header-logout-btn">Sign Out</a>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="info-panel" style="flex: 1; max-width: 800px; margin: 0 auto;">
+            <h2>About the System</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">
+                This AI-Based Tuberculosis Detection System is designed to assist radiologists and healthcare
+                professionals in screening Chest X-Rays for signs of Tuberculosis.
+            </p>
+
+            <h3>🧠 Model Architecture</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                The system utilizes a <strong>ResNet-18</strong> Deep Convolutional Neural Network (CNN) architecture,
+                optimized for medical imaging.
+                It has been trained using <strong>FP16 Mixed Precision</strong> to ensure fast and efficient inference
+                without compromising accuracy.
+            </p>
+
+            <h3>🔍 Explainable AI (XAI)</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                To build trust and transparency, the system integrates <strong>Grad-CAM (Gradient-weighted Class
+                    Activation Mapping)</strong>.
+                This highlights the specific regions in the X-Ray that influenced the AI's prediction, providing a
+                visual "heatmap" of potential abnormalities.
+            </p>
+
+            <h3>Disclaimer</h3>
+            <p
+                style="font-size: 0.85rem; color: var(--danger); background: #FEF2F2; padding: 1rem; border-radius: 8px; border: 1px solid #FECACA;">
+                <strong>Note:</strong> This tool is for investigational and educational use only. It is a clinical
+                decision support system and should not be used as the sole basis for diagnosis.
+                All results should be verified by a qualified medical professional.
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>
